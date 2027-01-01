@@ -18,7 +18,7 @@ From the first paragraph above; "open" where it is silent and a specification ha
 | Capability | Technology |
 |---|---|
 | Orchestration | Kestra |
-| Transformation | SQLMesh, running the dbt package of the shared core (proposed: ADR-0010 in the parent) |
+| Transformation | SQLMesh; it cannot run the dbt package of the shared core on StarRocks, the owner chooses an option (ADR-0010 in the parent) |
 | Tables | Iceberg; who writes them, the catalog and the storage are open |
 | Serving | StarRocks |
 | Broker | open: the README is silent |

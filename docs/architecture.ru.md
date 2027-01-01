@@ -14,7 +14,7 @@ flowchart LR
     src[/"Olist dataset"/] --> ld["Load<br/>writer open"]
     ld --> ice[("Iceberg tables<br/>catalog and storage open")]
     ice --> sr[("StarRocks")]
-    sm["SQLMesh<br/>models of the shared core"] -->|"runs SQL in"| sr
+    sm["SQLMesh or dbt: open<br/>models of the shared core"] -->|"runs SQL in"| sr
     ks["Kestra"] -.-> ld
     ks -.-> sm
 ```
@@ -30,7 +30,8 @@ C4Container
         Container(ks, "Orchestrator", "Kestra", "Schedules and observes loads and builds")
         Container(ld, "Loader", "technology open", "Writes the raw tables")
         ContainerDb(ice, "Lakehouse tables", "Iceberg", "Catalog and storage open")
-        Container(sm, "Transformations", "SQLMesh", "Runs the dbt package of the shared core")
+        Container(sm, "Transformations", "SQLMesh or dbt: open", "Runs the models of the shared core")
+        ContainerDb(sta, "State store", "Postgres, only with SQLMesh", "State of SQLMesh")
         ContainerDb(sr, "Serving store", "StarRocks", "Reads Iceberg, serves the marts")
     }
     Rel(eng, ks, "Operates")
@@ -39,6 +40,7 @@ C4Container
     Rel(ld, src, "Reads source files")
     Rel(ld, ice, "Writes raw tables")
     Rel(sm, sr, "Runs models")
+    Rel(sm, sta, "Keeps its state", "only with SQLMesh")
     Rel(sr, ice, "Reads through an external catalog")
 ```
 
@@ -52,10 +54,11 @@ C4Deployment
     Deployment_Node(host, "Deployment host", "type open: one machine with a Compose runtime, or a cluster") {
         Deployment_Node(orc, "Orchestration", "Kestra") {
             Container(ks, "Kestra server", "Kestra", "UI, scheduler, workers")
-            Container(sm, "SQLMesh", "Python", "Started by Kestra as a task")
+            Container(sm, "SQLMesh or dbt", "Python", "Started by Kestra as a task")
         }
         Deployment_Node(data, "Data services", "containers") {
             ContainerDb(sr, "StarRocks", "StarRocks", "Serving store")
+            ContainerDb(sta, "State store", "Postgres", "Only with SQLMesh")
         }
         Deployment_Node(st, "Storage", "type open") {
             ContainerDb(ice, "Iceberg tables", "Iceberg", "Catalog and files")
@@ -71,18 +74,19 @@ C4Deployment
 | Возможность | Локальное ядро | Этот сетап |
 |---|---|---|
 | Оркестрация | Airflow с Cosmos или Dagster, альтернативно | Kestra |
-| Инструмент трансформаций | dbt | SQLMesh над теми же моделями |
+| Инструмент трансформаций | dbt | SQLMesh или dbt над теми же моделями: открыто (ADR-0010 родителя, proposed) |
 | Витрины | ClickHouse | StarRocks |
 | Таблицы | Iceberg, который пишет Spark | Iceberg; кто пишет, не решено |
 | Брокер, семантический слой, BI | Redpanda или Kafka, MetricFlow и Cube, Metabase | не указано |
 
 ## Открытые пункты
 
-- Запускает ли SQLMesh dbt-пакет ядра на StarRocks. В документации SQLMesh есть и StarRocks, и dbt-проекты, но вместе это не проверено (ADR-0010 родителя).
+- Как модели ядра запускаются на StarRocks. SQLMesh 0.237.0 не принимает dbt-проект с целью StarRocks (исходный код прочитан 2027-01-01); варианты — в ADR-0010 родителя, рекомендуется dbt с `dbt-starrocks`, без SQLMesh.
 - Кто пишет таблицы Iceberg: сам StarRocks, Spark или другой загрузчик (вопрос 15 родителя).
 - Каталог Iceberg и хранилище (вопрос 15 родителя).
-- Какие таблицы строит SQLMesh: собственные таблицы StarRocks или таблицы Iceberg.
+- Какие таблицы создаёт сборка: собственные таблицы StarRocks или таблицы Iceberg.
 - Цель развёртывания: одна машина с Compose или кластер (вопрос 15 родителя).
+- Работает ли SQL общего ядра на StarRocks: он проверен только на DuckDB и ClickHouse.
 - Брокер, семантический слой и BI: README не называет ни одного.
 
 [EN](architecture.md) | **RU**
