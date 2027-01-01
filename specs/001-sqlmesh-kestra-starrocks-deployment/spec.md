@@ -48,7 +48,7 @@ As the owner, I want one command that removes the deployment.
 - **FR-004** The served datasets are validated against the shared data contracts.
 - **FR-005** One command tears the deployment down.
 - **FR-006** Loads and builds are Kestra flows; the orchestrator holds no business logic (parent ADR-0004).
-- **FR-007** SQLMesh runs the models of the shared core. A model written only for this setup needs a decision of the owner (parent ADR-0010).
+- **FR-007** The setup runs the models of the shared core; the tool is an open question below. A model written only for this setup needs a decision of the owner (parent ADR-0010).
 
 ## Out of scope
 
@@ -57,12 +57,14 @@ As the owner, I want one command that removes the deployment.
 
 ## Open questions
 
-- [NEEDS CLARIFICATION: Whether SQLMesh runs the dbt package of the core on StarRocks. SQLMesh documents both StarRocks and dbt projects; the two together are not verified (parent ADR-0010).]
+- [NEEDS CLARIFICATION: How the models of the core run on StarRocks. SQLMesh 0.237.0 rejects a dbt project whose target is StarRocks (source read on 2027-01-01); the options are in parent ADR-0010, recommended is dbt with `dbt-starrocks`, without SQLMesh.]
 - [NEEDS CLARIFICATION: Who writes the Iceberg tables: StarRocks itself, Spark or another loader (parent question 15).]
 - [NEEDS CLARIFICATION: The Iceberg catalog and storage (parent question 15).]
-- [NEEDS CLARIFICATION: Which tables SQLMesh builds: native StarRocks tables or Iceberg tables.]
+- [NEEDS CLARIFICATION: Which tables the build creates: native StarRocks tables or Iceberg tables.]
 - [NEEDS CLARIFICATION: The deployment target: one machine with Compose, or a cluster (parent question 15).]
+- [NEEDS CLARIFICATION: Whether the SQL of the shared core runs on StarRocks: it was checked on DuckDB and ClickHouse only.]
 - [NEEDS CLARIFICATION: Broker, semantic layer and BI: the README names none.]
+- [NEEDS CLARIFICATION: Contracts of the served marts. FR-004 needs them; the core covers only the raw tables (parent question 17).]
 
 ## Done when
 

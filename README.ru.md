@@ -18,7 +18,7 @@
 | Возможность | Технология |
 |---|---|
 | Оркестрация | Kestra |
-| Трансформации | SQLMesh, который запускает dbt-пакет общего ядра (предложение: ADR-0010 родителя) |
+| Трансформации | SQLMesh; запустить dbt-пакет общего ядра на StarRocks он не может, вариант выбирает владелец (ADR-0010 родителя) |
 | Таблицы | Iceberg; кто их пишет, каталог и хранилище не выбраны |
 | Витрины | StarRocks |
 | Брокер | открыто: README об этом молчит |
@@ -40,13 +40,19 @@ Spec-Driven Development по правилам родительского про�
 спецификацию до того, как пишется код или инфраструктура. Документы пишутся на английском
 с русским двойником `<name>.ru.md`.
 
-## Связь с родителем
+## Репозитории и связи
 
-| Репозиторий | Владелец | Тип связи | Как подключён | Локальный соседний клон |
+```mermaid
+graph TD
+  parent["olist-lakehouse"] -->|submodule setups/sqlmesh-kestra-starrocks| setup["olist-lakehouse-sqlmesh-kestra-starrocks"]
+  setup -->|planned submodule core/| core["olist-lakehouse-core"]
+```
+
+| Репозиторий | Владелец | Тип связи | Как подключён | Пин |
 |---|---|---|---|---|
-| [olist-lakehouse](https://github.com/dataengy/olist-lakehouse) | dataengy | родитель этого сабмодуля | `setups/sqlmesh-kestra-starrocks` в родителе | `../olist-lakehouse` |
+| [olist-lakehouse](https://github.com/dataengy/olist-lakehouse) | dataengy | родитель | этот репозиторий — его сабмодуль `setups/sqlmesh-kestra-starrocks` | коммит gitlink в родителе |
+| [olist-lakehouse-core](https://github.com/dataengy/olist-lakehouse-core) | dataengy | общее ядро, сабмодуль | планируется в `core/`, вместе с первым кодом | планируемый коммит gitlink |
 
-Когда в сетапе появится код, он подключит общее ядро [olist-lakehouse-core](https://github.com/dataengy/olist-lakehouse-core)
-своим сабмодулем `core/`, поэтому родитель ему не нужен. Почему: ADR-0009 в `docs/adr/` родителя.
+Для запуска сетапу родитель не нужен. Почему: ADR-0001 и ADR-0009 в `docs/adr/` родителя.
 
 [EN](README.md) | **RU**
